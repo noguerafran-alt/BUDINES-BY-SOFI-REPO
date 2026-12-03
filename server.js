@@ -79,6 +79,13 @@ const app = express();
 // único límite global).
 app.set('trust proxy', 1);
 
+// www -> dominio sin www (antes lo hacía Render; en el celu lo atiende el túnel tal cual).
+app.use((req, res, next) => {
+  const host = req.headers.host || '';
+  if (host.startsWith('www.')) return res.redirect(301, `${req.protocol}://${host.slice(4)}${req.originalUrl}`);
+  next();
+});
+
 // Cabeceras de seguridad estándar (X-Content-Type-Options, quita
 // X-Powered-By para no anunciar que corremos Express, etc). `false` en
 // contentSecurityPolicy porque las páginas ya cargan scripts/estilos de
