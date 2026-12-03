@@ -2839,7 +2839,8 @@ app.use((err, req, res, next) => {
   res.status(err && err.status ? err.status : 500).json({ error: 'Ocurrió un error inesperado en el servidor.' });
 });
 
-app.listen(config.PORT, () => {
+// HOST=127.0.0.1 en el celu (detrás del túnel); sin HOST escucha en todas (Render).
+app.listen(config.PORT, process.env.HOST || undefined, () => {
   console.log(`✅ Servidor corriendo en el puerto ${config.PORT}`);
 });
 
@@ -2853,7 +2854,9 @@ app.listen(config.PORT, () => {
  */
 let procesandoVentas = false;
 
-setInterval(async () => {
+// PROCESADOR_VENTAS=off apaga este loop: con dos servidores contra el mismo
+// Sheet (Render + celu durante la mudanza) uno solo tiene que procesar.
+if (process.env.PROCESADOR_VENTAS !== 'off') setInterval(async () => {
   if (procesandoVentas) return; // evita superposicion si una corrida tarda mas de 10s
   procesandoVentas = true;
   try {
